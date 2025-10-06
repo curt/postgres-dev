@@ -4,7 +4,7 @@
 PG_MAJOR   ?= 17
 VARIANT    ?= alpine
 PLATFORMS  ?= linux/arm64,linux/amd64
-REGISTRY   ?= ghcr.io/yourorg
+REGISTRY   ?= ghcr.io/curt
 IMAGE_NAME ?= $(REGISTRY)/postgres-dev:$(PG_MAJOR)-$(VARIANT)
 
 SHELL := bash
