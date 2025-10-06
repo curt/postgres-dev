@@ -8,7 +8,6 @@ Built for `linux/amd64` and `linux/arm64`:
 
 - `ghcr.io/yourorg/postgres-dev:17-alpine`
 - `ghcr.io/yourorg/postgres-dev:16-alpine`
-- `ghcr.io/yourorg/postgres-dev:15-alpine`
 - `ghcr.io/yourorg/postgres-dev:17-bookworm`
 - etc.
 
@@ -49,8 +48,8 @@ The workflow (`.github/workflows/build.yml`) automatically builds and pushes ima
 - Manually triggered via workflow_dispatch
 
 **Matrix strategy:** Builds all combinations of:
-- PostgreSQL versions: 15, 16, 17
-- Variants: alpine, bookworm
+- PostgreSQL versions: 16, 17
+- Variants: alpine
 - Architectures: amd64, arm64
 
 **Output:** Images pushed to `ghcr.io` with tags like:
