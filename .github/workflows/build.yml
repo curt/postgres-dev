@@ -27,7 +27,7 @@ jobs:
     strategy:
       matrix:
         pg_major: [16, 17]
-        variant: [alpine, bookworm]
+        variant: [alpine]
         arch: [amd64, arm64]
         include:
           - arch: amd64

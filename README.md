@@ -8,7 +8,6 @@ Built for `linux/amd64` and `linux/arm64`:
 
 - `ghcr.io/yourorg/postgres-dev:17-alpine`
 - `ghcr.io/yourorg/postgres-dev:16-alpine`
-- `ghcr.io/yourorg/postgres-dev:17-bookworm`
 - etc.
 
 ## What's included
