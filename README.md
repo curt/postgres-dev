@@ -1,4 +1,4 @@
-# postgres-dev-builder
+# postgres-dev
 
 Multi-architecture PostgreSQL development images with C extension build tools.
 
@@ -6,8 +6,8 @@ Multi-architecture PostgreSQL development images with C extension build tools.
 
 Built for `linux/amd64` and `linux/arm64`:
 
-- `ghcr.io/yourorg/postgres-dev:17-alpine`
-- `ghcr.io/yourorg/postgres-dev:16-alpine`
+- `ghcr.io/curt/postgres-dev:17-alpine`
+- `ghcr.io/curt/postgres-dev:16-alpine`
 - etc.
 
 ## What's included
@@ -19,12 +19,32 @@ Built for `linux/amd64` and `linux/arm64`:
 
 ## Usage
 
-```dockerfile
-FROM ghcr.io/yourorg/postgres-dev:17-alpine
+Use these images as a base for building PostgreSQL C extensions:
 
-COPY . /src
-WORKDIR /src
+```dockerfile
+FROM ghcr.io/curt/postgres-dev:17-alpine
+
+# Copy your extension source code
+COPY . /build
+WORKDIR /build
+
+# Build and install the extension
 RUN make && make install
+```
+
+Example for a multi-stage build (recommended for production):
+
+```dockerfile
+# Build stage
+FROM ghcr.io/curt/postgres-dev:17-alpine AS builder
+COPY . /build
+WORKDIR /build
+RUN make && make install
+
+# Runtime stage
+FROM postgres:17-alpine
+COPY --from=builder /usr/local/lib/postgresql /usr/local/lib/postgresql
+COPY --from=builder /usr/local/share/postgresql/extension /usr/local/share/postgresql/extension
 ```
 
 ## Local development
@@ -37,7 +57,7 @@ make build-local PG_MAJOR=17 VARIANT=alpine
 make test
 
 # Build and push multi-arch
-make build REGISTRY=ghcr.io/yourorg
+make build REGISTRY=ghcr.io/curt
 ```
 
 ## GitHub Actions
@@ -52,8 +72,8 @@ The workflow (`.github/workflows/build.yml`) automatically builds and pushes ima
 - Architectures: amd64, arm64
 
 **Output:** Images pushed to `ghcr.io` with tags like:
-- `ghcr.io/yourorg/postgres-dev:17-alpine`
-- `ghcr.io/yourorg/postgres-dev:17-alpine-20251006` (dated)
+- `ghcr.io/curt/postgres-dev:17-alpine`
+- `ghcr.io/curt/postgres-dev:17-alpine-20251006` (dated)
 
 Manual trigger:
 ```bash
@@ -63,7 +83,7 @@ gh workflow run build.yml -f pg_major=17 -f variant=alpine
 ## Architecture decisions
 
 1. **Why multi-arch?** Developers use both Intel/AMD (amd64) and Apple Silicon (arm64) machines
-2. **Why QEMU instead of native runners?** GitHub doesn't offer arm64 runners for free; QEMU on amd64 runners is slower but works
+2. **Why native runners?** GitHub Actions provides native runners for both amd64 and arm64, enabling fast parallel builds
 3. **Why separate Clang/LLVM?** Required for PostgreSQL JIT compilation support in extensions
 4. **Why date-tagged images?** Allows pinning to specific builds while `latest` keeps updating
 
@@ -72,12 +92,12 @@ gh workflow run build.yml -f pg_major=17 -f variant=alpine
 ### Initial setup
 
 1. **Configure registry settings:**
-   - In `Makefile`: Change `REGISTRY ?= ghcr.io/yourorg` to your GitHub org/username
-   - In `.github/workflows/build.yml`: Change `IMAGE_NAME: ${{ github.repository }}` if needed
+   - In `Makefile`: Change `REGISTRY ?= ghcr.io/curt` if using a different org/username
+   - In `.github/workflows/build.yml`: `IMAGE_NAME` uses `${{ github.repository }}` automatically
 
 2. **Initialize git repository:**
    ```bash
-   cd /path/to/postgres-dev-builder
+   cd /path/to/postgres-dev
    git init
    git add .
    git commit -m "Initial commit: PostgreSQL dev toolchain builder"
@@ -95,7 +115,7 @@ gh workflow run build.yml -f pg_major=17 -f variant=alpine
 4. **Push to GitHub:**
    ```bash
    # Create repo on GitHub first, then:
-   git remote add origin git@github.com:yourorg/postgres-dev-builder.git
+   git remote add origin git@github.com:curt/postgres-dev.git
    git push -u origin main
    ```
 
@@ -112,7 +132,7 @@ gh workflow run build.yml -f pg_major=17 -f variant=alpine
 
 Once published, the downstream `postgis-base58id` project will reference these images:
 ```dockerfile
-FROM ghcr.io/yourorg/postgres-dev:17-alpine
+FROM ghcr.io/curt/postgres-dev:17-alpine
 # ... compile extension
 ```
 
@@ -127,3 +147,11 @@ Split into three projects (Oct 2025) to:
 - Cache and reuse toolchain images across extension versions
 - Version extension binaries independently as GitHub releases
 - Enable independent rebuilds of runtime images without recompilation
+
+## License
+
+MIT License - see [LICENSE](LICENSE) file for details.
+
+## Author
+
+Curt Gilman
